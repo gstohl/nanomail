@@ -190,7 +190,12 @@ pub const Sync = struct {
             return;
         };
         e.* = .{ .s = s, .arena = arena, .session = s.session.load(.acquire), .ev = ev };
-        nanoui.App.onMain(e, Envelope.deliver);
+        // Never to run (the app is going): what it carried is freed here.
+        if (!nanoui.App.onMain(e, Envelope.deliver)) {
+            s.gpa.destroy(e);
+            var a = arena;
+            a.deinit();
+        }
     }
 
     /// The client's account of what went wrong, in `a`.

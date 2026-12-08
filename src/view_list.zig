@@ -32,7 +32,7 @@ pub fn view(m: *Model, c: *ui.Context, pane: util.Pane) void {
         const r = ui.textField(c, &m.search, .{ .placeholder = "Search", .width = .fill, .size = 13 });
         if (r.submitted) m.runSearch();
         // Cleared by hand: the whole folder again.
-        if (r.changed and m.search.len == 0 and m.query.len > 0) m.runSearch();
+        if (r.changed and m.search.text().len == 0 and m.query.len > 0) m.runSearch();
         if (m.query.len > 0 and kit.iconButton(c, "xmark.circle.fill", .{ .size = .xs, .tooltip = "Clear search" }).clicked) {
             m.search.clear();
             m.runSearch();

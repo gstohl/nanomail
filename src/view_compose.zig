@@ -48,7 +48,7 @@ pub fn view(cm: *Compose, c: *ui.Context) void {
         const r = ui.textField(c, &cm.body, .{ .multiline = true, .bare = true, .width = .fill, .max_lines = lines, .size = 14 });
         // Return is a new line in a letter, not "send".
         if (r.submitted) {
-            const at = @min(r.caret, cm.body.len);
+            const at = @min(r.caret, cm.body.text().len);
             const n = cm.body.insert(at, "\n");
             cm.body.want_caret = at + n;
         }
