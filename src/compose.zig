@@ -62,6 +62,7 @@ pub const Compose = struct {
     }
 
     pub fn destroy(c: *Compose) void {
+        for ([_]*ui.TextBuffer{ &c.to, &c.cc, &c.bcc, &c.subject, &c.body }) |b| b.deinit();
         c.arena.deinit();
         c.gpa.destroy(c);
     }
@@ -146,7 +147,7 @@ pub const Compose = struct {
                 c.subject.set(msg.subject);
                 c.body.set(o.text);
                 c.body.want_caret = 0;
-                if (c.body.len < o.text.len) {
+                if (c.body.text().len < o.text.len) {
                     // Too long to edit here: the original stays.
                     c.replaces = null;
                     c.notice = "This draft is longer than nanomail can edit, so only its start is here. The original draft is kept.";
@@ -182,7 +183,7 @@ pub const Compose = struct {
                 const text = try std.mem.concat(s, u8, &.{ head, try quote(s, o.text) });
                 c.body.set(text);
                 c.body.want_caret = 0;
-                if (c.body.len < text.len) c.notice = "The quoted message was too long and has been shortened.";
+                if (c.body.text().len < text.len) c.notice = "The quoted message was too long and has been shortened.";
                 if (o.message_id) |mid| {
                     c.in_reply_to = try a.dupe(u8, mid);
                     // The parent's references, or else what it replied to
@@ -202,7 +203,7 @@ pub const Compose = struct {
                 const text = try std.mem.concat(s, u8, &.{ head, o.text });
                 c.body.set(text);
                 c.body.want_caret = 0;
-                if (c.body.len < text.len) c.notice = "The forwarded message was too long and has been shortened.";
+                if (c.body.text().len < text.len) c.notice = "The forwarded message was too long and has been shortened.";
                 c.attachments = try copy.deep([]const k.Attachment, a, o.attachments);
                 if (o.message_id) |mid| c.references = try a.dupe([]const u8, &.{try a.dupe(u8, mid)});
             },

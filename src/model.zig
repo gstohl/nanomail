@@ -170,6 +170,8 @@ pub const Model = struct {
         if (m.browser_url) |s| m.gpa.free(s);
         pics.deinit(m);
         m.gpa.free(m.query);
+        m.search.deinit();
+        for ([_]*ui.TextBuffer{ &m.form.email, &m.form.password, &m.form.server, &m.form.client_id }) |b| b.deinit();
         m.toaster.deinit();
     }
 
